@@ -8,8 +8,8 @@
 public class DesktopPlayer : MonoBehaviour
 {
     [Header("視点")]
-    public float eyeHeight = 1.5f;
-    public float initialPitch = 10f;
+    public float eyeHeight = 0f;           // シーンのカメラ位置からの追加の高さ
+    public float initialPitch = 5f;
     public float mouseLookSpeed = 0.15f;   // 右ドラッグ時（度 / ピクセル）
     public float keyTurnSpeed = 90f;       // A/D・矢印キー（度 / 秒）
     public float fieldOfView = 70f;
@@ -35,6 +35,9 @@ public class DesktopPlayer : MonoBehaviour
     private Vector3 gripPointLocal;                 // 握る位置（刀ローカル）
     private Vector3 rollUp;
     private Vector3 lastAim;
+
+    /// <summary>画面左上の操作説明を表示するか（F1 で切り替え）</summary>
+    public static bool HudVisible = true;
 
     private float slashT = -1f;
     private float slashSign = 1f;
@@ -64,17 +67,17 @@ public class DesktopPlayer : MonoBehaviour
         DisableVrOnlyBehaviours();
 
         cam.enabled = true;
-        cam.stereoTargetEye = StereoTargetEyeMask.None;
         cam.fieldOfView = fieldOfView;
         cam.depth = Mathf.Max(cam.depth, 10f);
 
         Transform rigRoot = camT.root;
-        basePosition = rigRoot.position;
+        // シーンに置かれたカメラの位置（VR の目の高さ）をそのまま使う
+        basePosition = camT.position;
         yaw = rigRoot.eulerAngles.y;
         pitch = initialPitch;
-        rollUp = Vector3.up;
         lastMouse = Input.mousePosition;
         ApplyCamera();
+        rollUp = camT.right; // 刀身の平らな面をカメラに向ける
 
         SetupBlade();
         ApplyCursor();
@@ -215,6 +218,7 @@ public class DesktopPlayer : MonoBehaviour
             ApplyCursor();
         }
         if (!cursorFree && Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLockMode.Confined;
+        if (Input.GetKeyDown(KeyCode.F1)) HudVisible = !HudVisible;
 
         // 視点操作
         Vector3 mouse = Input.mousePosition;
@@ -309,6 +313,7 @@ public class DesktopPlayer : MonoBehaviour
         lastAim = aim;
         swing -= Vector3.Dot(swing, dir) * dir;
         if (swing.sqrMagnitude > 1e-6f) rollUp = Vector3.Slerp(rollUp, swing.normalized, 0.35f);
+        else rollUp = Vector3.Slerp(rollUp, camT.right, 0.08f); // 止まっているときは刃の面を見せる
         Vector3 up = rollUp - Vector3.Dot(rollUp, dir) * dir;
         if (up.sqrMagnitude < 1e-4f) up = camT.up - Vector3.Dot(camT.up, dir) * dir;
         if (up.sqrMagnitude < 1e-4f) up = Vector3.up;
@@ -335,6 +340,7 @@ public class DesktopPlayer : MonoBehaviour
 
     private void OnGUI()
     {
+        if (!HudVisible) return;
         if (hudStyle == null)
         {
             hudStyle = new GUIStyle(GUI.skin.box)
@@ -347,7 +353,7 @@ public class DesktopPlayer : MonoBehaviour
         }
         string text = $"金沢ブシ デスクトップモード {DesktopModeBootstrap.Version}\n" +
                       "マウス：刀を動かす　左クリック：斬る\n" +
-                      "右ドラッグ / WASD：見回す　R：視点リセット　Esc：カーソル解放";
+                      "右ドラッグ / WASD：見回す　R：視点リセット　Esc：カーソル解放　F1：説明を隠す";
         Vector2 size = hudStyle.CalcSize(new GUIContent(text));
         GUI.Box(new Rect(10, 10, size.x + 8, size.y + 4), text, hudStyle);
     }

@@ -1,31 +1,31 @@
-using System.Collections;
+ï»¿using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 public class StartSlice : MonoBehaviour
 {
-    [Header("Ø’fŒã‚ÌƒvƒŒƒnƒu")]
+    [Header("åˆ‡æ–­å¾Œã®ãƒ—ãƒ¬ãƒãƒ–")]
     public GameObject slicedPartAPrefab;
     public GameObject slicedPartBPrefab;
 
-    [Header("Blade‚Ìƒ^ƒO")]
+    [Header("Bladeã®ã‚¿ã‚°")]
     public string bladeTag = "Blade";
 
-    [Header("¶¬ƒp[ƒc‚É‰Á‚¦‚é—Í")]
+    [Header("ç”Ÿæˆãƒ‘ãƒ¼ãƒ„ã«åŠ ãˆã‚‹åŠ›")]
     public float forceMultiplier = 2f;
     public float upwardForce = 0.5f;
 
-    [Header("¶¬ƒp[ƒc‚Ì‰ñ“]")]
+    [Header("ç”Ÿæˆãƒ‘ãƒ¼ãƒ„ã®å›è»¢")]
     public float rotationAngle = 30f;
 
-    [Header("Ø’f‰¹")]
+    [Header("åˆ‡æ–­éŸ³")]
     public AudioClip sliceSound;
     public float sliceVolume = 1f;
 
-    [Header("ƒV[ƒ“ˆÚ“®")]
-    public string nextSceneName;   // ‘JˆÚæƒV[ƒ“
-    public float sceneDelay = 3f;  // 3•bŒã‚Éƒ[ƒh
+    [Header("ã‚·ãƒ¼ãƒ³ç§»å‹•")]
+    public string nextSceneName;   // é·ç§»å…ˆã‚·ãƒ¼ãƒ³
+    public float sceneDelay = 3f;  // 3ç§’å¾Œã«ãƒ­ãƒ¼ãƒ‰
 
     private MeshRenderer meshRenderer;
     private Collider objectCollider;
@@ -49,11 +49,11 @@ public class StartSlice : MonoBehaviour
 
         Vector3 bladeDirection = collision.relativeVelocity.normalized;
 
-        // Ø’fƒp[ƒc‚Ì‰ñ“]
+        // åˆ‡æ–­ãƒ‘ãƒ¼ãƒ„ã®å›è»¢
         Quaternion rotationA = Quaternion.Euler(bladeDirection * rotationAngle);
         Quaternion rotationB = Quaternion.Euler(-bladeDirection * rotationAngle);
 
-        // ƒp[ƒcA¶¬
+        // ãƒ‘ãƒ¼ãƒ„Aç”Ÿæˆ
         if (slicedPartAPrefab != null)
         {
             GameObject partA = Instantiate(slicedPartAPrefab, transform.position, transform.rotation * rotationA);
@@ -61,7 +61,7 @@ public class StartSlice : MonoBehaviour
             rbA.AddForce((bladeDirection + Vector3.up * upwardForce) * forceMultiplier, ForceMode.Impulse);
         }
 
-        // ƒp[ƒcB¶¬
+        // ãƒ‘ãƒ¼ãƒ„Bç”Ÿæˆ
         if (slicedPartBPrefab != null)
         {
             GameObject partB = Instantiate(slicedPartBPrefab, transform.position, transform.rotation * rotationB);
@@ -69,7 +69,7 @@ public class StartSlice : MonoBehaviour
             rbB.AddForce((-bladeDirection + Vector3.up * upwardForce) * forceMultiplier, ForceMode.Impulse);
         }
 
-        // Ø’f‰¹
+        // åˆ‡æ–­éŸ³
         if (sliceSound != null)
         {
             GameObject audioObject = new GameObject("SliceSound");
@@ -81,14 +81,20 @@ public class StartSlice : MonoBehaviour
             Destroy(audioObject, sliceSound.length);
         }
 
-        // ƒXƒRƒA‰ÁZ
+        // ã‚¹ã‚³ã‚¢åŠ ç®—
  
 
-        // Œ³ƒIƒuƒWƒFƒNƒg”ñ•\¦
+        // å…ƒã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆéè¡¨ç¤º
         if (meshRenderer != null) meshRenderer.enabled = false;
         if (objectCollider != null) objectCollider.enabled = false;
 
-        // 3•bŒã‚Éƒ[ƒhŠJn
+        // å·»ç‰©ã®æ–‡å­—ï¼ˆå­ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆï¼‰ã‚‚ä¸€ç·’ã«æ¶ˆã™
+        foreach (Renderer r in GetComponentsInChildren<Renderer>())
+        {
+            r.enabled = false;
+        }
+
+        // 3ç§’å¾Œã«ãƒ­ãƒ¼ãƒ‰é–‹å§‹
         if (!string.IsNullOrEmpty(nextSceneName))
         {
             StartCoroutine(LoadSceneWithDelay(nextSceneName, sceneDelay));

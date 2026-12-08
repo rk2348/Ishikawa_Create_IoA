@@ -2193,7 +2193,7 @@ MonoBehaviour:
   rotationAngle: 30
   sliceSound: {fileID: 8300000, guid: a3f8163ba90794141b6a260b1b3cc2b8, type: 3}
   sliceVolume: 1
-  nextSceneName: Main
+  nextSceneName: Title
   sceneDelay: 3
 --- !u!114 &7933917632125688145
 MonoBehaviour:
@@ -2215,7 +2215,7 @@ MonoBehaviour:
   rotationAngle: 30
   sliceSound: {fileID: 8300000, guid: a3f8163ba90794141b6a260b1b3cc2b8, type: 3}
   sliceVolume: 1
-  nextSceneName: Title
+  nextSceneName: Main
   sceneDelay: 3
 --- !u!54 &9051169729054292471
 Rigidbody:
